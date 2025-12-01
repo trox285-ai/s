@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تطبيق مهارات البحث العلمي</title>
+  <!-- Tailwind Play CDN for quick demo (production: استخدم بناء Tailwind خاص) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* بعض التحسينات الصغيرة */
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial; }
+    .card { transition: all .18s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(2,6,23,.12); }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 p-4 md:p-8">
+  <div class="max-w-6xl mx-auto" id="app"></div>
+
+  <script>
+  /**********************************************************************
+   * بيانات التطبيق (نُسخت من مكوّن React وصيغت لتعمل مع JavaScript عادي)
+   **********************************************************************/
+  const modules = [
+    {
+      id: 'basics',
+      title: 'أساسيات البحث العلمي',
+      color: 'from-blue-500 to-blue-600',
+      lessons: [
+        {
+          id: 'what-is-research',
+          title: 'ما هو البحث العلمي؟',
+          content: 'البحث العلمي هو عملية منهجية منظمة لجمع المعلومات وتحليلها للوصول إلى حقائق جديدة أو تطوير معرفة قائمة. يهدف البحث العلمي إلى حل المشكلات والإجابة على الأسئلة بطريقة موضوعية ودقيقة.',
+          activities: ['تحديد مشكلة بحثية', 'صياغة سؤال بحثي', 'وضع فرضيات']
+        },
+        {
+          id: 'research-types',
+          title: 'أنواع البحث العلمي',
+          content: 'ينقسم البحث العلمي إلى عدة أنواع: البحث الأساسي الذي يهدف لتطوير المعرفة النظرية، والبحث التطبيقي الذي يسعى لحل مشكلات عملية، والبحث الوصفي والتجريبي والاستكشافي.',
+          activities: ['تمييز أنواع الأبحاث', 'اختيار النوع المناسب']
+        }
+      ]
+    },
+    {
+      id: 'planning',
+      title: 'تخطيط البحث',
+      color: 'from-green-500 to-green-600',
+      lessons: [
+        {
+          id: 'problem-identification',
+          title: 'تحديد المشكلة البحثية',
+          content: 'المشكلة البحثية هي نقطة البداية في أي بحث علمي. يجب أن تكون المشكلة واضحة ومحددة وقابلة للبحث. اختر مشكلة تثير اهتمامك ولها أهمية علمية أو عملية.',
+          activities: ['صياغة مشكلة بحثية', 'تقييم أهمية المشكلة']
+        },
+        {
+          id: 'objectives',
+          title: 'صياغة الأهداف والفرضيات',
+          content: 'الأهداف البحثية توضح ما تريد تحقيقه من البحث. الفرضيات هي تخمينات علمية قابلة للاختبار. يجب أن تكون محددة وقابلة للقياس.',
+          activities: ['كتابة أهداف SMART', 'صياغة فرضيات']
+        }
+      ]
+    },
+    {
+      id: 'sources',
+      title: 'البحث عن المصادر',
+      color: 'from-purple-500 to-purple-600',
+      lessons: [
+        {
+          id: 'reliable-sources',
+          title: 'تقييم المصادر الموثوقة',
+          content: 'ليست كل المصادر موثوقة بنفس القدر. ابحث عن المصادر الأكاديمية مثل الدوريات العلمية المحكمة والكتب المعتمدة. تحقق من مؤهلات الكاتب وتاريخ النشر.',
+          activities: ['تقييم مصداقية المصادر', 'استخدام قواعد البيانات']
+        },
+        {
+          id: 'search-strategies',
+          title: 'استراتيجيات البحث الفعال',
+          content: 'استخدم الكلمات المفتاحية المناسبة، والبحث المتقدم، والمنطق البولياني (AND, OR, NOT). تعلم كيف تستخدم محركات البحث الأكاديمية مثل Google Scholar.',
+          activities: ['تحديد كلمات مفتاحية', 'البحث المتقدم']
+        }
+      ]
+    },
+    {
+      id: 'writing',
+      title: 'الكتابة العلمية',
+      color: 'from-orange-500 to-orange-600',
+      lessons: [
+        {
+          id: 'structure',
+          title: 'بنية البحث العلمي',
+          content: 'البحث العلمي يتبع بنية محددة: المقدمة، مراجعة الأدبيات، المنهجية، النتائج، المناقشة، الخاتمة، والمراجع. كل قسم له غرض محدد.',
+          activities: ['تنظيم أقسام البحث', 'كتابة ملخص']
+        },
+        {
+          id: 'citation',
+          title: 'التوثيق والاقتباس',
+          content: 'التوثيق ضروري لتجنب الانتحال العلمي وإعطاء الفضل لأصحابه. تعلم أساليب التوثيق المختلفة مثل APA وMLA وChicago.',
+          activities: ['كتابة اقتباسات', 'إعداد قائمة مراجع']
+        }
+      ]
+    }
+  ];
+
+  const quizQuestions = [
+    {
+      question: 'ما هو الهدف الأساسي من البحث العلمي؟',
+      options: [
+        'الحصول على درجات عالية',
+        'الوصول إلى معرفة جديدة أو تطوير معرفة قائمة',
+        'كتابة تقرير طويل',
+        'جمع معلومات عشوائية'
+      ],
+      correct: 1
+    },
+    {
+      question: 'أي من هذه المصادر يعتبر الأكثر موثوقية؟',
+      options: [
+        'منشور على وسائل التواصل الاجتماعي',
+        'مقالة في مجلة علمية محكمة',
+        'مدونة شخصية',
+        'تعليق في منتدى'
+      ],
+      correct: 1
+    },
+    {
+      question: 'ما هي الخطوة الأولى في عملية البحث العلمي؟',
+      options: [
+        'كتابة الخاتمة',
+        'جمع البيانات',
+        'تحديد المشكلة البحثية',
+        'نشر البحث'
+      ],
+      correct: 2
+    },
+    {
+      question: 'لماذا يعتبر التوثيق مهماً في البحث العلمي؟',
+      options: [
+        'لزيادة عدد الصفحات',
+        'لتجنب الانتحال وإعطاء الفضل لأصحابه',
+        'لإظهار أننا قرأنا كثيراً',
+        'لأنه إلزامي فقط'
+      ],
+      correct: 1
+    }
+  ];
+
+  /**********************************************************************
+   * حالة التطبيق
+   **********************************************************************/
+  let state = {
+    currentModule: 'home', // 'home' | 'quiz' | moduleId
+    completedLessons: {},  // keys like 'basics-what-is-research': true
+    quizAnswers: {},       // questionIndex: chosenIndex
+    showQuizResults: false
+  };
+
+  /**********************************************************************
+   * أيقونات صغيرة (SVG) — مبسطة
+   **********************************************************************/
+  const icons = {
+    book: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H7a2 2 0 0 0-2 2v13"/><path d="M21 4v14a2 2 0 0 1-2 2H7"/></svg>`,
+    search: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
+    fileText: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`,
+    award: `<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M8.21 13.89 7 21l5-3 5 3-1.21-7.11"/></svg>`,
+    checkCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>`,
+    chevronRight: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+    lightbulb: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M21 12a9 9 0 1 0-18 0 6 6 0 0 0 3 5v2h12v-2a6 6 0 0 0 3-5z"/></svg>`,
+    target: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+  };
+
+  /**********************************************************************
+   * مساعدة: إنشاء عناصر DOM مبنية على HTML string
+   **********************************************************************/
+  function html(str) {
+    const template = document.createElement('template');
+    template.innerHTML = str.trim();
+    return template.content;
+  }
+
+  /**********************************************************************
+   * حسابات ومهام عرض
+   **********************************************************************/
+  function calculateScore() {
+    let correct = 0;
+    quizQuestions.forEach((q, i) => {
+      if (state.quizAnswers[i] === q.correct) correct++;
+    });
+    return correct;
+  }
+
+  /**********************************************************************
+   * تحديث/رسم الواجهة
+   **********************************************************************/
+  function render() {
+    const app = document.getElementById('app');
+    app.innerHTML = ''; // تفريغ
+
+    if (state.currentModule === 'home') {
+      app.appendChild(renderHome());
+    } else if (state.currentModule === 'quiz') {
+      app.appendChild(renderQuiz());
+    } else {
+      // وحدة فردية
+      const mod = modules.find(m => m.id === state.currentModule);
+      if (mod) app.appendChild(renderModule(mod));
+      else app.appendChild(renderHome());
+    }
+  }
+
+  /**********************************************************************
+   * عناصر الواجهة: الرئيسية
+   **********************************************************************/
+  function renderHome() {
+    const completedCounts = (module) => module.lessons.filter(l => state.completedLessons[\`\${module.id}-\${l.id}\`]).length;
+
+    const container = document.createElement('div');
+    container.className = 'space-y-6';
+
+    // banner
+    container.appendChild(html(\`
+      <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-8 rounded-2xl shadow-xl">
+        <h1 class="text-4xl font-bold mb-4">مرحباً بك في رحلة البحث العلمي</h1>
+        <p class="text-xl opacity-90">طور مهاراتك البحثية خطوة بخطوة</p>
+      </div>
+    \`));
+
+    // modules grid
+    const grid = document.createElement('div');
+    grid.className = 'grid md:grid-cols-2 gap-6';
+    modules.forEach(module => {
+      const completed = completedCounts(module);
+      const total = module.lessons.length;
+      const el = html(\`
+        <div class="bg-white rounded-xl shadow-lg p-6 cursor-pointer card">
+          <div class="w-16 h-16 bg-gradient-to-r \${module.color} rounded-xl flex items-center justify-center mb-4">
+            <div class="text-white">\${icons.book}</div>
+          </div>
+          <h3 class="text-2xl font-bold mb-2">\${module.title}</h3>
+          <div class="flex items-center justify-between mt-4">
+            <span class="text-sm text-gray-600">\${completed} من \${total} دروس</span>
+            <div class="w-32 bg-gray-200 rounded-full h-2">
+              <div class="h-2 rounded-full transition-all" style="width:\${(completed/total)*100}% ; background: linear-gradient(90deg, var(--tw-gradient-from), var(--tw-gradient-to));"></div>
+            </div>
+          </div>
+        </div>
+      \`);
+      // replace inner gradient placeholders by classes (Tailwind inline styles not available in template above for gradient vars)
+      // but keep click handler:
+      el.firstElementChild.addEventListener('click', () => { state.currentModule = module.id; render(); });
+      grid.appendChild(el);
+    });
+    container.appendChild(grid);
+
+    // quiz card
+    const quizCard = html(\`
+      <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-6 rounded-xl shadow-lg cursor-pointer hover:shadow-2xl transition-all card">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div>\${icons.award}</div>
+            <div>
+              <h3 class="text-2xl font-bold">اختبر معلوماتك</h3>
+              <p class="opacity-90">قيّم مستوى فهمك للبحث العلمي</p>
+            </div>
+          </div>
+          <div>\${icons.chevronRight}</div>
+        </div>
+      </div>
+    \`);
+    quizCard.firstElementChild.addEventListener('click', () => { state.currentModule = 'quiz'; render(); });
+    container.appendChild(quizCard);
+
+    return container;
+  }
+
+  /**********************************************************************
+   * عرض وحدة معينة
+   **********************************************************************/
+  function renderModule(module) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'space-y-6';
+
+    const backBtn = html(\`
+      <button class="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-semibold">← العودة للرئيسية</button>
+    \`);
+    backBtn.querySelector('button').addEventListener('click', () => { state.currentModule = 'home'; render(); });
+    wrapper.appendChild(backBtn);
+
+    wrapper.appendChild(html(\`
+      <div class="bg-gradient-to-r \${module.color} text-white p-8 rounded-2xl shadow-xl">
+        <h2 class="text-3xl font-bold">\${module.title}</h2>
+      </div>
+    \`));
+
+    const lessonsWrap = document.createElement('div');
+    lessonsWrap.className = 'space-y-4';
+    module.lessons.forEach(lesson => {
+      const isCompleted = !!state.completedLessons[\`\${module.id}-\${lesson.id}\`];
+      const lessonCard = html(\`
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <div class="flex items-start justify-between mb-4">
+            <h3 class="text-2xl font-bold flex items-center gap-2">\${lesson.title} \${isCompleted ? '\\${icons.checkCircle}' : ''}</h3>
+          </div>
+          <p class="text-gray-700 mb-4 leading-relaxed text-lg">\${lesson.content}</p>
+          <div class="bg-blue-50 p-4 rounded-lg mb-4">
+            <div class="flex items-center gap-2 mb-2">
+              <div>\${icons.lightbulb}</div>
+              <span class="font-semibold text-blue-900">أنشطة تطبيقية:</span>
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-gray-700">
+              \${lesson.activities.map(a => '<li>'+a+'</li>').join('')}
+            </ul>
+          </div>
+        </div>
+      \`);
+      // زر إكمال
+      const btn = document.createElement('button');
+      btn.className = 'bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-semibold transition-colors';
+      btn.textContent = 'أكملت هذا الدرس ✓';
+      if (isCompleted) btn.style.display = 'none';
+      btn.addEventListener('click', () => {
+        state.completedLessons[\`\${module.id}-\${lesson.id}\`] = true;
+        render();
+      });
+      lessonCard.firstElementChild.appendChild(btn);
+      lessonsWrap.appendChild(lessonCard);
+    });
+
+    wrapper.appendChild(lessonsWrap);
+    return wrapper;
+  }
+
+  /**********************************************************************
+   * عرض الاختبار (Quiz)
+   **********************************************************************/
+  function renderQuiz() {
+    const wrap = document.createElement('div');
+    wrap.className = 'space-y-6';
+
+    const backBtn = html(\`
+      <button class="flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-semibold">← العودة للرئيسية</button>
+    \`);
+    backBtn.querySelector('button').addEventListener('click', () => { state.currentModule = 'home'; render(); });
+    wrap.appendChild(backBtn);
+
+    wrap.appendChild(html(\`
+      <div class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-8 rounded-2xl shadow-xl">
+        <h2 class="text-3xl font-bold mb-2">اختبار المعرفة</h2>
+        <p class="text-lg opacity-90">اختبر فهمك لمفاهيم البحث العلمي</p>
+      </div>
+    \`));
+
+    const qWrap = document.createElement('div');
+    qWrap.className = 'space-y-6';
+
+    quizQuestions.forEach((q, qi) => {
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow-lg p-6';
+      const h = document.createElement('h3');
+      h.className = 'text-xl font-bold mb-4';
+      h.textContent = \`السؤال \${qi+1}: \${q.question}\`;
+      card.appendChild(h);
+
+      const opts = document.createElement('div');
+      opts.className = 'space-y-3';
+
+      q.options.forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-right p-4 rounded-lg border-2 transition-all bg-gray-50 border-gray-200 hover:border-indigo-300';
+        btn.innerText = opt;
+        btn.addEventListener('click', () => {
+          if (state.showQuizResults) return;
+          state.quizAnswers[qi] = oi;
+          render(); // لإظهار التحديد
+        });
+
+        // عرض حالة التحديد/نتيجة
+        if (state.showQuizResults) {
+          if (q.correct === oi) {
+            btn.className = 'w-full text-right p-4 rounded-lg border-2 transition-all bg-green-100 border-green-500';
+            btn.innerText = opt + ' ✓';
+          } else if (state.quizAnswers[qi] === oi && q.correct !== oi) {
+            btn.className = 'w-full text-right p-4 rounded-lg border-2 transition-all bg-red-100 border-red-500';
+            btn.innerText = opt + ' ✗';
+          } else {
+            // unselected wrong
+            btn.className = 'w-full text-right p-4 rounded-lg border-2 transition-all bg-gray-50 border-gray-200';
+          }
+        } else {
+          if (state.quizAnswers[qi] === oi) {
+            btn.className = 'w-full text-right p-4 rounded-lg border-2 transition-all bg-indigo-100 border-indigo-500';
+          }
+        }
+
+        opts.appendChild(btn);
+      });
+
+      card.appendChild(opts);
+      qWrap.appendChild(card);
+    });
+
+    wrap.appendChild(qWrap);
+
+    // زر الإرسال أو نتيجة
+    if (!state.showQuizResults) {
+      const submitBtn = document.createElement('button');
+      submitBtn.className = 'w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white py-4 rounded-xl font-bold text-lg transition-colors';
+      submitBtn.textContent = 'إرسال الإجابات';
+      submitBtn.disabled = Object.keys(state.quizAnswers).length < quizQuestions.length;
+      submitBtn.addEventListener('click', () => {
+        state.showQuizResults = true;
+        render();
+      });
+      wrap.appendChild(submitBtn);
+    } else {
+      const resultCard = document.createElement('div');
+      resultCard.className = 'bg-white rounded-xl shadow-lg p-8 text-center';
+      resultCard.innerHTML = \`
+        <div class="mx-auto text-yellow-500 mb-4">\${icons.award}</div>
+        <h3 class="text-3xl font-bold mb-2">نتيجتك</h3>
+        <p class="text-5xl font-bold text-indigo-600 mb-4">\${calculateScore()} / \${quizQuestions.length}</p>
+        <p class="text-xl text-gray-600">\${(calculateScore() === quizQuestions.length) ? 'ممتاز! أجبت على جميع الأسئلة بشكل صحيح!' : (calculateScore() >= quizQuestions.length * 0.7) ? 'جيد جداً! لديك فهم جيد للمفاهيم' : 'حاول مراجعة الدروس مرة أخرى'}</p>
+      \`;
+
+      const retryBtn = document.createElement('button');
+      retryBtn.className = 'mt-6 bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-semibold';
+      retryBtn.textContent = 'إعادة الاختبار';
+      retryBtn.addEventListener('click', () => {
+        state.quizAnswers = {};
+        state.showQuizResults = false;
+        render();
+      });
+
+      resultCard.appendChild(retryBtn);
+      wrap.appendChild(resultCard);
+    }
+
+    return wrap;
+  }
+
+  // بداية التشغيل
+  render();
+  </script>
+</body>
+</html>
